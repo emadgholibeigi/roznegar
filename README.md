@@ -1,43 +1,79 @@
-# روزنگار
+# Roznegar
 
-روزنگار یک برنامهٔ فارسی برای مدیریت کارها، تقویم شمسی، عادت‌ها، امور مالی، هدف‌ها، یادداشت‌ها و زمان تمرکز است. اطلاعات برنامه در حافظهٔ محلی دستگاه ذخیره می‌شود.
+A Persian personal planner with a Jalali calendar, task management, habit tracking, personal finance, goals, notes, and a focus timer. Built with React and TypeScript for the web, with an Android app powered by Capacitor.
 
-## اجرای نسخهٔ وب
+Roznegar uses a right-to-left interface and stores application data locally on your device through `localStorage`.
 
-پیش‌نیاز: Node.js 22.12 یا جدیدتر.
+## Features
+
+- **Today dashboard:** daily tasks, quick task entry, goals, habits, water intake, and mood tracking.
+- **Jalali calendar:** Persian dates, calendar events, and scheduled tasks.
+- **Task management:** priorities, categories, subtasks, recurring tasks, batch entry, list and board views, and an Eisenhower matrix.
+- **Habit tracking:** daily check-ins, streaks, and weekly progress.
+- **Personal finance:** income, expenses, category budgets, and recurring bills.
+- **Goals and notes:** track goal progress and organize notes and journal entries.
+- **Focus timer:** timed focus sessions and session history.
+- **Customization and backups:** light and dark themes, optional sound effects, configurable sections, JSON backup and restore, and CSV exports for tasks and finances.
+
+## Run locally
+
+Requires **Node.js 22.12 or later** and npm.
 
 ```sh
-npm install
+git clone https://github.com/emadgholibeigi/roznegar.git
+cd roznegar
+npm ci
 npm run dev
 ```
 
-## ساخت نسخهٔ وب
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Build for the web
 
 ```sh
 npm run build
 npm run preview
 ```
 
-## ساخت APK اندروید
+The production build is written to `dist/`. The preview command serves the build locally.
 
-پیش‌نیاز: Android SDK نصب‌شده و Java 21 یا جدیدتر.
+## Build an Android APK
+
+Requires **Java 21 or later** and an installed Android SDK. The native Android project is included in this repository.
 
 ```sh
-npm install
+npm ci
 npm run android:build
 ```
 
-فایل نصب آزمایشی در این مسیر ساخته می‌شود:
+This command builds the web app, syncs it into the Android project, and builds a debug APK:
 
 ```text
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-این APK برای نصب مستقیم و آزمایش است؛ برای انتشار در فروشگاه، نسخهٔ release را با کلید امضای اختصاصی خود امضا کنید.
+The debug APK is intended for direct installation and testing. For store distribution, create a release build and sign it with your own signing key.
 
-## فرمان‌های مفید
+To sync the web build manually or open the native project in Android Studio:
 
-- `npm run lint` بررسی TypeScript
-- `npm test` اجرای آزمون‌های واحد
-- `npm run android:sync` همگام‌سازی فایل‌های وب با پروژهٔ Android
-- `npm run android:open` باز کردن پروژه در Android Studio
+```sh
+npm run build
+npm run android:sync
+npm run android:open
+```
+
+## Checks
+
+```sh
+npm run lint
+npm test
+npm run build
+```
+
+The unit tests cover Jalali date conversion, recurring tasks, batch task creation, and analytics for habits, tasks, finances, and goals.
+
+## Technology
+
+React · TypeScript · Vite · Tailwind CSS · Lucide icons · Capacitor Android
+
+Application state is stored locally. JSON backup and restore are available in Settings; tasks and financial records can also be exported as CSV.
