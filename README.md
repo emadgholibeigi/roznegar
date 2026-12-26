@@ -4,6 +4,12 @@ A Persian personal planner with a Jalali calendar, task management, habit tracki
 
 Roznegar uses a right-to-left interface, account-isolated IndexedDB storage, and a PHP/MySQL synchronization API. Existing sessions remain usable offline, and queued changes resume syncing when the app is active and connected.
 
+## Download for Android
+
+[**Download Roznegar 1.1.0 — Android APK**](https://rango.exxastudio.ir/roznegar/downloads/roznegar-1.1.0.apk)
+
+Download the APK to your Android device and open it to install the app. The APK is hosted separately from this source repository.
+
 ## Features
 
 - **Today dashboard:** daily tasks, quick task entry, goals, habits, water intake, and mood tracking.
