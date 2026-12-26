@@ -1,0 +1,54 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: roznegar_test
+      MARIADB_USER: roznegar_test
+      MARIADB_PASSWORD: isolated-test-password
+      MARIADB_ROOT_PASSWORD: isolated-root-password
+    tmpfs:
+      - /var/lib/mysql
+    volumes:
+      - ../schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 2s
+      retries: 30
+  test:
+    image: roznegar-php-test:local
+    working_dir: /app
+    entrypoint: [sh, -c, 'php server/bin/migrate.php && php server/tests/IntegrationTest.php']
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      ROZNEGAR_TEST_DATABASE: '1'
+      ROZNEGAR_DB_HOST: db
+      ROZNEGAR_DB_NAME: roznegar_test
+      ROZNEGAR_DB_USER: roznegar_test
+      ROZNEGAR_DB_PASSWORD: isolated-test-password
+    volumes:
+      - ../..:/app:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    image: roznegar-php-test:local
+    working_dir: /app
+    entrypoint: [php, -S, '0.0.0.0:8080', -t, server/public]
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      ROZNEGAR_DB_HOST: db
+      ROZNEGAR_DB_NAME: roznegar_test
+      ROZNEGAR_DB_USER: roznegar_test
+      ROZNEGAR_DB_PASSWORD: isolated-test-password
+      ROZNEGAR_ALLOWED_ORIGINS: 'http://127.0.0.1:3001,http://localhost:3001,https://localhost'
+    volumes:
+      - ../..:/app:ro
+    ports:
+      - '127.0.0.1:8809:8080'
+    depends_on:
+      db:
+        condition: service_healthy

@@ -1,8 +1,8 @@
-# Roznegar
+# Roznegar 1.1
 
 A Persian personal planner with a Jalali calendar, task management, habit tracking, personal finance, goals, notes, and a focus timer. Built with React and TypeScript for the web, with an Android app powered by Capacitor.
 
-Roznegar uses a right-to-left interface and stores application data locally on your device through `localStorage`.
+Roznegar uses a right-to-left interface, account-isolated IndexedDB storage, and a PHP/MySQL synchronization API. Existing sessions remain usable offline, and queued changes resume syncing when the app is active and connected.
 
 ## Features
 
@@ -13,11 +13,12 @@ Roznegar uses a right-to-left interface and stores application data locally on y
 - **Personal finance:** income, expenses, category budgets, and recurring bills.
 - **Goals and notes:** track goal progress and organize notes and journal entries.
 - **Focus timer:** timed focus sessions and session history.
+- **Accounts and synchronization:** phone/password sign-in, durable offline changes, multi-device synchronization, conflict resolution, and account settings.
 - **Customization and backups:** light and dark themes, optional sound effects, configurable sections, JSON backup and restore, and CSV exports for tasks and finances.
 
 ## Screenshots
 
-Mobile views of the Persian interface. Phone status bars, browser controls, and the surrounding preview interface have been cropped out.
+Mobile examples of the Persian planner interface from the earlier release. Phone status bars, browser controls, and the surrounding preview interface have been cropped out; the new account and sync screens are not shown here.
 
 <table>
   <tr>
@@ -62,10 +63,11 @@ Requires **Node.js 22.12 or later** and npm.
 git clone https://github.com/emadgholibeigi/roznegar.git
 cd roznegar
 npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000) in your browser. Set `VITE_API_BASE_URL` in your private `.env.local` file to your own API entry point. First-time sign-in requires a running API; see [backend setup](server/README.md). The example URL targets a local development server. All `VITE_` variables are public client configuration and must never contain secrets.
 
 ## Build for the web
 
@@ -74,7 +76,7 @@ npm run build
 npm run preview
 ```
 
-The production build is written to `dist/`. The preview command serves the build locally.
+The production build is written to `dist/`. The preview command serves the build locally. Configure your own HTTPS API URL before building a deployed web or Android client; deployment-specific values are not included in this repository.
 
 ## Build an Android APK
 
@@ -101,6 +103,15 @@ npm run android:sync
 npm run android:open
 ```
 
+## Backend and optional integration
+
+- [`server/`](server/README.md): PHP authentication and account-isolated synchronization API, SQL schema, validation, and local integration tests.
+- [`integrations/rango/`](integrations/rango/INTEGRATION.md): separate optional Rango game API; it is not required by the Roznegar client.
+
+The API requires PHP 8.2+ (8.3 recommended), PDO MySQL, mbstring, and MySQL/MariaDB with InnoDB. Use private environment variables or a private configuration file outside the public web root. The included SQL contains schema definitions only.
+
+Phone numbers identify accounts; SMS verification and SMS password recovery are not implemented. Existing local changes remain available if a session expires, but synchronization requires signing in again.
+
 ## Checks
 
 ```sh
@@ -109,10 +120,14 @@ npm test
 npm run build
 ```
 
-The unit tests cover Jalali date conversion, recurring tasks, batch task creation, and analytics for habits, tasks, finances, and goals.
+The unit tests cover Jalali date conversion, recurring tasks, batch task creation, planner analytics, and sync record/conflict logic. Backend validation and SQL integration checks are documented in [server/README.md](server/README.md). All database checks must use an isolated test database.
+
+## Publication scope
+
+This source release includes application code, generic configuration examples, SQL schemas, and local tests. Production environment files, private database settings, hosting credentials and tools, delivery reports, user data, signing keys, APKs, and release archives are excluded.
 
 ## Technology
 
 React · TypeScript · Vite · Tailwind CSS · Lucide icons · Capacitor Android
 
-Application state is stored locally. JSON backup and restore are available in Settings; tasks and financial records can also be exported as CSV.
+Application data and pending changes are stored per account in IndexedDB and synchronized through the configured API. Session tokens are stored in the same origin-scoped storage; passwords are not stored locally. JSON backup/restore and task/finance CSV exports remain available in Settings.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   CalendarDays,
   CheckSquare,
@@ -38,7 +38,10 @@ import type {
 } from './types/app';
 import { formatDigits, formatJalaliDate, getTodayIso, isoToJalali } from './utils/jalali';
 import { generateId } from './utils/analytics';
-import { DEFAULT_SETTINGS, createSeedData, loadAppData, saveAppData } from './utils/storage';
+import { DEFAULT_SETTINGS, createSeedData } from './utils/storage';
+import type { SyncEngine } from './sync/engine';
+import type { Session } from './sync/database';
+import { AccountPanel, SyncIndicator } from './auth/AccountPanel';
 import { computeNextOccurrence, isRecurringTask } from './utils/recurrence';
 import { playSound } from './utils/sound';
 import { DashboardView } from './views/DashboardView';
@@ -77,9 +80,11 @@ const NAV_ITEMS: NavItem[] = [
 
 const MOBILE_PRIMARY_IDS: RouteId[] = ['dashboard', 'calendar', 'tasks', 'habits'];
 
-export default function App() {
+export default function App({ engine, onLogout, onSession }: { engine: SyncEngine; onLogout: () => Promise<void>; onSession: (session: Session) => Promise<void> }) {
   const [todayIso, setTodayIso] = useState(() => getTodayIso());
-  const [data, setData] = useState<AppData>(() => loadAppData());
+  const { account } = useSyncExternalStore(engine.subscribe, engine.snapshot);
+  const data = account.data;
+  const setData = engine.update;
   const [route, setRoute] = useState<RouteId>('dashboard');
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -115,10 +120,6 @@ export default function App() {
   });
 
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
-
-  useEffect(() => {
-    saveAppData(data);
-  }, [data]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -792,7 +793,7 @@ export default function App() {
           journalEntries: {},
           goals: [],
           focusSessions: [],
-          settings: { ...DEFAULT_SETTINGS, theme: data.settings.theme },
+          settings: { ...DEFAULT_SETTINGS, userName: engine.session.user.name, theme: data.settings.theme },
         });
         showToast('همه چیز پاک شد.');
       },
@@ -807,7 +808,7 @@ export default function App() {
       confirmLabel: 'برگردون',
       action: () => {
         const seed = createSeedData(todayIso);
-        setData({ ...seed, settings: { ...seed.settings, theme: data.settings.theme } });
+        setData({ ...seed, settings: { ...seed.settings, userName: data.settings.userName, theme: data.settings.theme } });
         showToast('مثال‌ها اومدن.');
       },
     });
@@ -1019,8 +1020,9 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="min-h-screen pb-24 lg:mr-[264px] lg:pb-10">
+      <main className="min-h-[calc(100dvh-40px)] pb-32 lg:mr-[264px] lg:pb-0">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+          <SyncIndicator engine={engine} onClick={() => navigateTo('settings')} />
           {route === 'dashboard' && (
             <DashboardView
               data={data}
@@ -1143,6 +1145,8 @@ export default function App() {
           )}
 
           {route === 'settings' && (
+            <div className="space-y-5">
+            <AccountPanel engine={engine} onLogout={onLogout} onSession={onSession} />
             <SettingsView
               data={data}
               onUpdateSettings={handleUpdateSettings}
@@ -1150,50 +1154,56 @@ export default function App() {
               onRequestReset={requestResetAll}
               onRequestLoadSeed={requestLoadSeed}
             />
+            </div>
           )}
         </div>
       </main>
 
-      {/* Mobile Fixed Bottom Navigation Bar (60px) */}
-      <nav
-        aria-label="ناوبری پایین موبایل"
-        className="surface-3d-soft pb-safe fixed bottom-0 left-0 right-0 z-30 flex h-[60px] items-center justify-around border-x-0 border-b-0 lg:hidden"
-      >
-        {visibleMobilePrimary.map((id) => {
-          const item = visibleNavItems.find((n) => n.id === id)!;
-          const Icon = item.icon;
-          const active = route === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => navigateTo(id)}
-              aria-current={active ? 'page' : undefined}
-              className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                active
-                  ? 'text-teal-700 dark:text-teal-400'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              <Icon className="h-5 w-5" aria-hidden="true" />
-              <span>{item.shortLabel}</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => setMoreMenuOpen(true)}
-          aria-label="سایر بخش‌ها"
-          className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-            !visibleMobilePrimary.includes(route)
-              ? 'text-teal-700 dark:text-teal-400'
-              : 'text-slate-500 dark:text-slate-400'
-          }`}
+      <footer className="surface-3d-soft pb-safe fixed bottom-0 left-0 right-0 z-30 border-x-0 border-b-0 lg:static lg:mr-[264px] lg:border-0 lg:bg-transparent lg:shadow-none">
+        {/* Mobile Fixed Bottom Navigation Bar (60px) */}
+        <nav
+          aria-label="ناوبری پایین موبایل"
+          className="flex h-[60px] items-center justify-around lg:hidden"
         >
-          <Menu className="h-5 w-5" aria-hidden="true" />
-          <span>بیشتر</span>
-        </button>
-      </nav>
+          {visibleMobilePrimary.map((id) => {
+            const item = visibleNavItems.find((n) => n.id === id)!;
+            const Icon = item.icon;
+            const active = route === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => navigateTo(id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+                  active
+                    ? 'text-teal-700 dark:text-teal-400'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                <span>{item.shortLabel}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMoreMenuOpen(true)}
+            aria-label="سایر بخش‌ها"
+            className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+              !visibleMobilePrimary.includes(route)
+                ? 'text-teal-700 dark:text-teal-400'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+            <span>بیشتر</span>
+          </button>
+        </nav>
+        <p className="py-1 text-center text-[10px] leading-4 text-slate-500 dark:text-slate-400">
+          توسعه <a href="https://exxastudio.ir" target="_blank" rel="noopener noreferrer" dir="ltr" className="inline-block hover:underline">exxastudio.ir</a>
+        </p>
+      </footer>
 
       {/* Mobile "More" Bottom Sheet */}
       <Modal
@@ -1311,7 +1321,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg lg:bottom-6 dark:bg-slate-100 dark:text-slate-900"
+          className="fixed bottom-28 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg lg:bottom-6 dark:bg-slate-100 dark:text-slate-900"
         >
           <span className="truncate">{toast.message}</span>
           {toast.undo && (

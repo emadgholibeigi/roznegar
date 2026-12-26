@@ -1,0 +1,2 @@
+# The private server directory must live outside public_html. Defense in depth only.
+Require all denied

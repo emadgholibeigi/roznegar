@@ -1,7 +1,7 @@
 {
   "name": "roznegar",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -9,11 +9,12 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/utils/*.test.ts",
+    "test": "tsx --test src/utils/*.test.ts src/sync/*.test.ts",
     "android:setup": "cap add android",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
-    "android:build": "npm run build && cap sync android && cd android && bash ./gradlew assembleDebug"
+    "android:build": "npm run build && cap sync android && cd android && bash ./gradlew :app:assembleDebug",
+    "test:server": "docker compose -p roznegar-check -f server/tests/compose.yml up --abort-on-container-exit --exit-code-from test db test"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
