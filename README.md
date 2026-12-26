@@ -15,6 +15,45 @@ Roznegar uses a right-to-left interface and stores application data locally on y
 - **Focus timer:** timed focus sessions and session history.
 - **Customization and backups:** light and dark themes, optional sound effects, configurable sections, JSON backup and restore, and CSV exports for tasks and finances.
 
+## Screenshots
+
+Mobile views of the Persian interface. Phone status bars, browser controls, and the surrounding preview interface have been cropped out.
+
+<table>
+  <tr>
+    <th>Today dashboard</th>
+    <th>Today's tasks</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard.jpg" width="270" alt="Today dashboard with quick task entry and daily progress"></td>
+    <td><img src="docs/screenshots/today-tasks.jpg" width="270" alt="Today's task list with priorities and recurring tasks"></td>
+  </tr>
+  <tr>
+    <th>Goals overview</th>
+    <th>Daily habits and well-being</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/goals-overview.jpg" width="270" alt="Goal progress and today's calendar events on the dashboard"></td>
+    <td><img src="docs/screenshots/daily-habits.jpg" width="270" alt="Daily habit checklist, water intake controls, and mood tracking"></td>
+  </tr>
+  <tr>
+    <th>Jalali calendar</th>
+    <th>Task management</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/calendar.jpg" width="270" alt="Jalali month calendar with task counts and priority flags"></td>
+    <td><img src="docs/screenshots/tasks.jpg" width="270" alt="Task management with search, filters, batch entry, and view options"></td>
+  </tr>
+  <tr>
+    <th>Habit tracker</th>
+    <th>More sections</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/habits.jpg" width="270" alt="Habit tracking grid with daily check-ins"></td>
+    <td><img src="docs/screenshots/more-menu.jpg" width="270" alt="Mobile menu for finance, goals, notes, focus timer, and settings"></td>
+  </tr>
+</table>
+
 ## Run locally
 
 Requires **Node.js 22.12 or later** and npm.
