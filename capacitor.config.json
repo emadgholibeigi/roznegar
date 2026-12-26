@@ -1,0 +1,8 @@
+{
+  "appId": "ir.roznegar.app",
+  "appName": "روزنگار",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

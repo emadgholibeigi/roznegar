@@ -1,0 +1,297 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --font-sans: "Vazirmatn", Tahoma, Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "Vazirmatn", ui-monospace, monospace;
+    --accent: #0d7a6d;
+    --accent-hover: #0a655a;
+    --canvas: #f6f7f9;
+    --surface: #ffffff;
+    --surface-subtle: #f1f4f7;
+    --hairline: rgba(15, 23, 42, 0.068);
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --canvas: #0a0e17;
+    --surface: #121826;
+    --surface-subtle: #182032;
+    --hairline: rgba(255, 255, 255, 0.075);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+    font-feature-settings: "tnum" 1;
+    background-color: var(--canvas);
+    background-image:
+      radial-gradient(ellipse 65% 42% at 92% 0%, rgba(13, 122, 109, 0.06), transparent 60%),
+      radial-gradient(ellipse 50% 38% at 8% 12%, rgba(99, 102, 241, 0.035), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  html.dark body {
+    background-color: var(--canvas);
+    background-image:
+      radial-gradient(ellipse 65% 45% at 90% 0%, rgba(45, 212, 191, 0.085), transparent 58%),
+      radial-gradient(ellipse 50% 40% at 6% 14%, rgba(99, 102, 241, 0.06), transparent 60%);
+  }
+
+  button,
+  [role="button"],
+  select,
+  a {
+    cursor: pointer;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0d7a6d;
+    outline-offset: 2px;
+  }
+
+  html.dark :focus-visible {
+    outline-color: #2dd4bf;
+  }
+}
+
+/* Refined architectural elevation — crisp hairline + soft ambient shadow (no heavy plastic bevels) */
+@utility surface-3d {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.065);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.025),
+    0 10px 28px -14px rgba(15, 23, 42, 0.075);
+}
+
+.dark .surface-3d {
+  background: linear-gradient(180deg, rgba(20, 26, 40, 0.96) 0%, rgba(15, 21, 33, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 14px 34px -16px rgba(0, 0, 0, 0.62);
+}
+
+@utility surface-3d-soft {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.05);
+  backdrop-filter: blur(14px);
+}
+
+.dark .surface-3d-soft {
+  background: rgba(16, 22, 34, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(14px);
+}
+
+/* Sleek modern buttons with subtle tactile depth */
+@utility btn-3d-primary {
+  background: linear-gradient(180deg, #0f8a7b 0%, #0b6e62 100%);
+  color: #ffffff;
+  border: 1px solid rgba(9, 82, 73, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(11, 110, 98, 0.22),
+    0 6px 16px -6px rgba(13, 122, 109, 0.38);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
+}
+
+.btn-3d-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 4px rgba(11, 110, 98, 0.26),
+    0 10px 22px -8px rgba(13, 122, 109, 0.45);
+}
+
+.btn-3d-primary:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.14),
+    0 2px 8px -4px rgba(13, 122, 109, 0.32);
+}
+
+.dark .btn-3d-primary {
+  background: linear-gradient(180deg, #3ee2cc 0%, #1fc2b0 100%);
+  color: #05201e;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 8px 20px -8px rgba(45, 212, 191, 0.4);
+}
+
+.dark .btn-3d-primary:hover {
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    0 12px 26px -8px rgba(45, 212, 191, 0.5);
+}
+
+.dark .btn-3d-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+@utility btn-3d-secondary {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-3d-secondary:hover {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 3px 10px -4px rgba(15, 23, 42, 0.08);
+}
+
+.btn-3d-secondary:active {
+  transform: scale(0.982);
+  background: #f1f5f9;
+}
+
+.dark .btn-3d-secondary {
+  background: rgba(255, 255, 255, 0.045);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.dark .btn-3d-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.dark .btn-3d-secondary:active {
+  transform: scale(0.982);
+}
+
+/* Crisp active state pill/icon mark */
+@utility keycap-active-3d {
+  background: linear-gradient(180deg, #0f8a7b 0%, #0b6e62 100%);
+  color: #ffffff;
+  border: 1px solid rgba(9, 82, 73, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 3px 10px -4px rgba(13, 122, 109, 0.36);
+}
+
+.dark .keycap-active-3d {
+  background: linear-gradient(180deg, #3ee2cc 0%, #1fc2b0 100%);
+  color: #05201e;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 4px 12px -4px rgba(45, 212, 191, 0.38);
+}
+
+/* Subtle recessed well for segmented controls & inputs */
+@utility well-inset-3d {
+  background: #f1f4f7;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.045);
+}
+
+.dark .well-inset-3d {
+  background: rgba(8, 12, 20, 0.6);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.38);
+}
+
+/* Sculpted modern hero surface */
+@utility hero-3d {
+  background:
+    radial-gradient(ellipse 60% 95% at 0% 0%, rgba(13, 122, 109, 0.085), transparent 56%),
+    radial-gradient(ellipse 55% 85% at 100% 100%, rgba(99, 102, 241, 0.055), transparent 56%),
+    linear-gradient(135deg, #ffffff 0%, #f9fbfb 100%);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 16px 40px -20px rgba(13, 122, 109, 0.14);
+}
+
+.dark .hero-3d {
+  background:
+    radial-gradient(ellipse 62% 95% at 0% 0%, rgba(45, 212, 191, 0.12), transparent 58%),
+    radial-gradient(ellipse 55% 85% at 100% 100%, rgba(99, 102, 241, 0.09), transparent 58%),
+    linear-gradient(135deg, #151d2e 0%, #0f1522 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 22px 48px -22px rgba(0, 0, 0, 0.72);
+}
+
+/* Smooth Finance chart bars */
+@utility bar-3d-income {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 2px 8px -3px rgba(5, 150, 105, 0.35);
+}
+
+.dark .bar-3d-income {
+  background: linear-gradient(90deg, #6ee7b7 0%, #10b981 100%);
+  box-shadow: 0 0 12px -4px rgba(52, 211, 153, 0.32);
+}
+
+@utility bar-3d-expense {
+  background: linear-gradient(90deg, #fb7185 0%, #e11d48 100%);
+  box-shadow: 0 2px 8px -3px rgba(225, 29, 72, 0.3);
+}
+
+.dark .bar-3d-expense {
+  background: linear-gradient(90deg, #fda4af 0%, #f43f5e 100%);
+  box-shadow: 0 0 12px -4px rgba(244, 63, 94, 0.28);
+}
+
+@utility tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.24);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.42);
+}

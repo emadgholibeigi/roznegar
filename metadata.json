@@ -1,0 +1,6 @@
+{
+  "name": "روزنگار — برنامه‌ریز روزمره و تقویم شمسی",
+  "description": "برنامه جامع مدیریت کارها، تقویم شمسی، عادت‌ها، امور مالی، اهداف، یادداشت‌ها و تایمر تمرکز با رابط فارسی و راست‌به‌چپ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
